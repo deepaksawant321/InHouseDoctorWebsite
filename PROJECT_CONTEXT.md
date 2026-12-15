@@ -8,14 +8,14 @@ Related project: [in-house-doctor-backend](../in-house-doctor-backend/PROJECT_CO
 
 - **Stack**: Next.js 16.2.7 (App Router, custom fork — see note below), React 19.2.4, TypeScript, MUI 9, Emotion, TanStack Query v5, React Hook Form, Axios, Recharts, Framer Motion.
 - **Architecture**: Single Next.js app serving three surfaces from one `src/app`: public site, patient `dashboard`, and `admin` panel (all client-rendered against a separate NestJS API, no server actions/DB access in this repo).
-- ⚠️ **Non-standard Next.js**: [AGENTS.md](AGENTS.md) states this is a modified Next.js with breaking changes vs. the public docs — consult `node_modules/next/dist/docs/` before assuming stock behavior. Confirmed difference: middleware is authored as **`src/proxy.ts`** (default-exported `proxy()` function + `config.matcher`), not `middleware.ts`.
+- ⚠️ **Non-standard Next.js**: [AGENTS.md](AGENTS.md) states this is a modified Next.js with breaking changes vs. the public docs — consult `node_modules/next/dist/docs/` before assuming stock behavior. Middleware is authored as **`src/proxy.ts`** (the Next 16 name) (default-exported `proxy()` function + `config.matcher`), not `middleware.ts`.
 
 ## B. Project Structure
 
 | Path | Purpose |
 |---|---|
 | `src/app/` | Route segments (App Router). Public pages, `book/*` (multi-step booking flow), `dashboard/*` (patient area), `admin/*` (admin area, has its own `login` and a `(dashboard)` route group) |
-| `src/app/blog`, `src/app/locations` | Newer/untracked additions (SEO content) |
+| `src/app/blog`, `src/app/locations` | SEO content pages |
 | `src/app/sitemap.ts`, `src/app/robots.ts` | Next.js metadata route conventions |
 | `src/proxy.ts` | Middleware equivalent — currently only forces `doctordoorstep.com` → `https://www.doctordoorstep.com` |
 | `src/providers/` | `AppProvider` (root composition), `ThemeProvider` (MUI theme), `BookingProvider` (booking wizard state) |
@@ -59,10 +59,11 @@ Not accessed directly from this repo — all persistence is via the NestJS API.
 
 ## H. Known Issues and Pending Work
 
-- `PROJECT_CONTEXT.md` was empty/uninitialized until this pass.
-- Several files show as modified/untracked in git with no clear commit boundary yet: `about`, `contact`, `faq`, `layout`, `page`, `services` pages, `Footer`, `Header`, and new `blog/`, `locations/`, `robots.ts`, `sitemap.ts`, `DoctorProfiles.tsx`, `TestimonialsSection.tsx`, `proxy.ts` — likely mid-feature (SEO/content expansion) work in progress.
-- `test_services.html` at repo root looks like a scratch/manual test file, not part of the app.
-- No visible automated test setup (no test script in `package.json`).
+- Lint: ~160 errors remain in `src` (mostly `no-explicit-any` in `services/api.ts` and pages, plus `react-hooks/set-state-in-effect`). Typecheck is clean.
+- Admin route protection is client-side only (localStorage `adminToken` check in `admin/(dashboard)/layout.tsx`); real enforcement is the API's 401.
+- `NEXT_PUBLIC_API_URL` silently falls back to the production API; set it explicitly for dev/QA. `.env.example` uses port 5000.
+- `NEXT_PUBLIC_ALLOW_SIMULATED_PAYMENT` is dev-only and must never be set in production.
+- No automated tests (no test script in `package.json`).
 
 ## I. Important File References
 
