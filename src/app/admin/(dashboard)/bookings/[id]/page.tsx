@@ -24,7 +24,7 @@ interface BookingDetail {
   doctor?: { id: string; name?: string; specialization?: string; experienceYears?: number; phoneNumber?: string } | null;
   address?: { addressLine1?: string; addressLine2?: string; area?: string; city?: string; state?: string; pincode?: string; landmark?: string } | null;
   service?: { serviceName?: string } | null;
-  payment?: { amount?: number | string; status?: string; transactionId?: string; screenshotPath?: string } | null;
+  payment?: { amount?: number | string; status?: string; transactionId?: string; screenshotPath?: string; paymentMethod?: string } | null;
 }
 
 export default function BookingDetailsPage() {
@@ -155,6 +155,10 @@ export default function BookingDetailsPage() {
             {pay ? (
               <>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+                  <Typography variant="body2" color="text.secondary">Method</Typography>
+                  <Typography variant="subtitle2">{pay.paymentMethod === 'Razorpay' ? 'Razorpay' : 'Manual UPI'}</Typography>
+                </Box>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                   <Typography variant="body2" color="text.secondary">Reference</Typography>
                   <Typography variant="subtitle2" sx={{ wordBreak: 'break-all', textAlign: 'right' }}>{pay.transactionId || '—'}</Typography>
                 </Box>
@@ -165,7 +169,7 @@ export default function BookingDetailsPage() {
                 </Box>
                 {pay.screenshotPath ? (
                   <Button fullWidth variant="outlined" onClick={() => openPrivateFile(pay.screenshotPath as string)}>View Screenshot</Button>
-                ) : (
+                ) : pay.paymentMethod === 'Razorpay' ? null : (
                   <Typography variant="body2" color="text.secondary">No payment screenshot uploaded.</Typography>
                 )}
               </>

@@ -1,12 +1,17 @@
 'use client';
 
-import { Box, Typography, Tabs, Tab, Card, CardContent, Chip, Button, Stack, CircularProgress, Dialog, DialogTitle, DialogContent, DialogActions, Divider } from '@mui/material';
+import { Alert, Box, Typography, Tabs, Tab, Card, CardContent, Chip, Button, Stack, CircularProgress, Dialog, DialogTitle, DialogContent, DialogActions, Divider } from '@mui/material';
 import { useState, useEffect } from 'react';
-import { bookingsApi, servicesApi } from '@/services/api';
+import { bookingsApi, servicesApi, settingsApi } from '@/services/api';
 import { useRouter } from 'next/navigation';
 import EmptyState from '@/components/EmptyState';
 import { openPrivateFile } from '@/utils/files';
 import { formatDate } from '@/utils/date';
+import { payWithRazorpay, UNCONFIRMED_MESSAGE } from '@/utils/razorpay';
+
+/** Booking stages where an unpaid booking can still be paid for online. */
+const PAYABLE_STATUSES = ['Created', 'Pending', 'Confirmed', 'PaymentPending', 'DoctorAssigned', 'DoctorConfirmed'];
+const UNPAID = ['Pending', 'Rejected', 'Failed'];
 
 interface TabPanelProps {
   children?: React.ReactNode;
@@ -32,7 +37,32 @@ export default function MyBookings() {
   const [selected, setSelected] = useState<any | null>(null);
   const [files, setFiles] = useState<any[] | null>(null);
 
+  const [razorpayOn, setRazorpayOn] = useState(false);
+  const [payingId, setPayingId] = useState<string | null>(null);
+  const [payMessage, setPayMessage] = useState<{ severity: 'success' | 'info' | 'warning' | 'error'; text: string } | null>(null);
+
   const router = useRouter();
+
+  useEffect(() => {
+    settingsApi.get().then((res) => setRazorpayOn(!!res.data.data?.paymentMethods?.razorpay)).catch(() => undefined);
+  }, []);
+
+  const payNow = async (bookingId: string) => {
+    setPayMessage(null);
+    setPayingId(bookingId);
+    const result = await payWithRazorpay(bookingId);
+    setPayingId(null);
+    if (result.status === 'paid') {
+      setPayMessage({ severity: 'success', text: 'Payment received. We will assign a doctor shortly.' });
+      setReloadKey((k) => k + 1);
+    } else if (result.status === 'closed') {
+      setPayMessage({ severity: 'info', text: 'The payment was not completed. Your booking is saved, so you can pay when you are ready.' });
+    } else if (result.status === 'unconfirmed') {
+      setPayMessage({ severity: 'warning', text: UNCONFIRMED_MESSAGE });
+    } else {
+      setPayMessage({ severity: 'error', text: result.message });
+    }
+  };
 
   useEffect(() => {
     setLoadError(false);
@@ -89,6 +119,8 @@ export default function MyBookings() {
         My Bookings
       </Typography>
 
+      {payMessage && <Alert severity={payMessage.severity} onClose={() => setPayMessage(null)} sx={{ mb: 3 }}>{payMessage.text}</Alert>}
+
       <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
         <Tabs value={tab} onChange={(e, v) => setTab(v)} aria-label="booking tabs">
           <Tab label="Upcoming" sx={{ textTransform: 'none', fontWeight: 600, fontSize: '1rem' }} />
@@ -123,7 +155,7 @@ export default function MyBookings() {
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
                           <Typography variant="h6" sx={{ fontWeight: 700 }}>{booking.service}</Typography>
                           <Chip
-                            label={booking.status}
+                            label={booking.status.replace(/([a-z])([A-Z])/g, '$1 $2')}
                             size="small"
                             color={booking.status === 'Upcoming' ? 'primary' : booking.status === 'Completed' ? 'success' : 'error'}
                             sx={{ fontWeight: 600 }}
@@ -137,6 +169,11 @@ export default function MyBookings() {
                         </Typography>
                       </Box>
                       <Box sx={{ display: 'flex', gap: 1 }}>
+                        {razorpayOn && PAYABLE_STATUSES.includes(booking.status) && UNPAID.includes(booking.paymentStatus) && (
+                          <Button onClick={() => payNow(booking.rawId)} disabled={payingId !== null} variant="contained" size="small" sx={{ borderRadius: 2, textTransform: 'none' }}>
+                            {payingId === booking.rawId ? 'Opening...' : 'Pay now'}
+                          </Button>
+                        )}
                         <Button onClick={() => openDetails(booking)} variant="outlined" size="small" sx={{ borderRadius: 2, textTransform: 'none' }}>
                           View Details
                         </Button>

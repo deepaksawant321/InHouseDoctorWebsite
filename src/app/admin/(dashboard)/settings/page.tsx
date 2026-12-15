@@ -5,6 +5,7 @@ import { Box, Typography, Button, TextField, Divider, alpha, useTheme, CircularP
 import Grid from '@mui/material/Grid';
 import { adminApi } from '@/services/api';
 import { publicAssetUrl } from '@/utils/files';
+import { PaymentMethodsCard } from '@/features/admin/PaymentMethodsCard';
 
 export default function SettingsPage() {
   const theme = useTheme();
@@ -106,6 +107,8 @@ export default function SettingsPage() {
         <Typography variant="h4" sx={{ fontWeight: 800 }}>Platform Settings</Typography>
       </Box>
 
+      <PaymentMethodsCard />
+
       {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
       {successMessage && <Alert severity="success" sx={{ mb: 3 }}>{successMessage}</Alert>}
 
@@ -149,7 +152,7 @@ export default function SettingsPage() {
 
         <Grid size={{ xs: 12, md: 6 }}>
           <Box sx={{ p: 4, borderRadius: '24px', bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', mb: 4 }}>
-            <Typography variant="h6" sx={{ fontWeight: 700, mb: 3 }}>Payment Configuration</Typography>
+            <Typography variant="h6" sx={{ fontWeight: 700, mb: 3 }}>Manual UPI Details</Typography>
             <Box component="form" sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
               <TextField 
                 fullWidth 

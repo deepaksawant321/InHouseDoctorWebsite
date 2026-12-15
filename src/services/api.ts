@@ -4,6 +4,26 @@
  */
 import { apiClient } from './apiClient';
 
+export interface PaymentSettings {
+  manualUpiEnabled: boolean;
+  razorpayEnabled: boolean;
+  razorpayKeyId: string | null;
+  razorpayMode: 'test' | 'live' | null;
+  hasKeySecret: boolean;
+  hasWebhookSecret: boolean;
+  secretsReadable: boolean;
+  razorpayTestedDate: string | null;
+  encryptionReady: boolean;
+}
+
+export interface PaymentSettingsUpdate {
+  manualUpiEnabled?: boolean;
+  razorpayEnabled?: boolean;
+  razorpayKeyId?: string;
+  razorpayKeySecret?: string;
+  razorpayWebhookSecret?: string;
+}
+
 // ─── Auth ────────────────────────────────────────────────────────────────────
 
 export const authApi = {
@@ -83,6 +103,15 @@ export const adminApi = {
 
   updateSettings: (data: any) =>
     apiClient.put('/admin/settings', data),
+
+  getPaymentSettings: () =>
+    apiClient.get<{ data: PaymentSettings }>('/admin/payment-settings'),
+
+  updatePaymentSettings: (data: PaymentSettingsUpdate) =>
+    apiClient.put<{ data: PaymentSettings }>('/admin/payment-settings', data),
+
+  testRazorpay: (data: Pick<PaymentSettingsUpdate, 'razorpayKeyId' | 'razorpayKeySecret'>) =>
+    apiClient.post<{ data: PaymentSettings }>('/admin/payment-settings/test-razorpay', data),
 
   uploadQrCode: (file: File) => {
     const form = new FormData();
@@ -182,7 +211,7 @@ export const contactApi = {
 // ─── Bookings ─────────────────────────────────────────────────────────────────
 
 export const bookingsApi = {
-  create: (data: { patientId: string; doctorId?: string; scheduledDate: string; preferredTime?: string; symptoms?: string; serviceId?: number; addressId?: string }) =>
+  create: (data: { patientId: string; doctorId?: string; scheduledDate: string; preferredTime?: string; symptoms?: string; serviceId?: number; addressId?: string; paymentMethod?: 'ManualUPI' | 'Razorpay' }) =>
     apiClient.post('/bookings', data),
 
   getMyBookings: () =>
@@ -214,6 +243,12 @@ export const paymentsApi = {
 
   getStatus: (transactionId: string) =>
     apiClient.get(`/payments/status/${transactionId}`),
+
+  createRazorpayOrder: (bookingId: string) =>
+    apiClient.post('/payments/razorpay/order', { bookingId }),
+
+  verifyRazorpayPayment: (data: { bookingId: string; razorpayOrderId: string; razorpayPaymentId: string; razorpaySignature: string }) =>
+    apiClient.post('/payments/razorpay/verify', data),
 
   uploadPaymentProof: (bookingId: string, amount: number, transactionId: string, file: File) => {
     const form = new FormData();

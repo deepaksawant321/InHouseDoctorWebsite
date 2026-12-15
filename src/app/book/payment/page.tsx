@@ -1,6 +1,6 @@
 'use client';
 
-import { Alert, Box, Button, Typography, TextField, Divider, alpha } from '@mui/material';
+import { Alert, Box, Button, CircularProgress, Typography, TextField, Divider, alpha } from '@mui/material';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import CheckIcon from '@mui/icons-material/Check';
 import PaymentsIcon from '@mui/icons-material/Payments';
@@ -15,6 +15,8 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import { useBooking } from '@/providers/BookingProvider';
 import { addressesApi, bookingsApi, paymentsApi, settingsApi } from '@/services/api';
 import { formatDate } from '@/utils/date';
+import { PaymentMethodPicker, type PaymentMethod } from '@/features/booking/PaymentMethodPicker';
+import { payWithRazorpay, UNCONFIRMED_MESSAGE } from '@/utils/razorpay';
 
 // Development only: lets testers book without paying when the API's mock gateway is on. Never set in production.
 const ALLOW_SIMULATED_PAYMENT = process.env.NEXT_PUBLIC_ALLOW_SIMULATED_PAYMENT === 'true';
@@ -28,12 +30,27 @@ export default function PaymentPage() {
   // If the booking was created but the payment step failed, retry only the payment (no duplicate booking).
   const createdBookingId = useRef<string | null>(null);
   const createdBookingNo = useRef<string | null>(null);
-  const [settings, setSettings] = useState<{ primaryUpiId?: string | null; qrCodeImage?: string | null } | null>(null);
+  const prescriptionUploaded = useRef(false);
+  const [settings, setSettings] = useState<{
+    primaryUpiId?: string | null;
+    qrCodeImage?: string | null;
+    paymentMethods?: { manualUpi: boolean; razorpay: boolean };
+  } | null>(null);
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
+  const [chosenMethod, setChosenMethod] = useState<PaymentMethod | null>(null);
+  // Set once money may have been taken but is not confirmed: paying again must not be possible here.
+  const [awaitingConfirmation, setAwaitingConfirmation] = useState(false);
   const [addressText, setAddressText] = useState<string>('');
   const [formError, setFormError] = useState<{ message: string; fixHref?: string; fixLabel?: string } | null>(null);
   const [upiError, setUpiError] = useState<string | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+
+  // Manual UPI only when the API does not say (older API, or settings could not be loaded)
+  const methods = settings?.paymentMethods ?? { manualUpi: true, razorpay: false };
+  const method: PaymentMethod = methods.razorpay && (chosenMethod !== 'ManualUPI' || !methods.manualUpi) ? 'Razorpay' : 'ManualUPI';
+  const noMethod = !methods.razorpay && !methods.manualUpi;
+  const payOnline = method === 'Razorpay';
 
   const upiId = settings?.primaryUpiId || '';
   const amountNum = Number(state.amount);
@@ -52,7 +69,7 @@ export default function PaymentPage() {
   };
 
   useEffect(() => {
-    settingsApi.get().then((res) => setSettings(res.data.data)).catch(() => setSettings(null));
+    settingsApi.get().then((res) => setSettings(res.data.data)).catch(() => setSettings(null)).finally(() => setSettingsLoaded(true));
   }, []);
 
   useEffect(() => {
@@ -66,6 +83,28 @@ export default function PaymentPage() {
   }, [state.addressId]);
 
   const submitLock = useRef(false);
+
+  const finish = (bookingId: string, prescriptionFailed: boolean, paidOnline: boolean) => {
+    const params = new URLSearchParams({ ref: String(bookingId) });
+    if (createdBookingNo.current) params.set('no', createdBookingNo.current);
+    if (prescriptionFailed) params.set('rx', 'failed');
+    if (paidOnline) params.set('paid', 'online');
+    resetBooking();
+    router.push(`/booking-success?${params.toString()}`);
+  };
+
+  /** The booking exists by now; a failed upload must not fail it. Returns false when the upload failed. */
+  const attachPrescription = async (bookingId: string): Promise<boolean> => {
+    if (!prescriptionFile || prescriptionUploaded.current) return true;
+    try {
+      await bookingsApi.uploadPrescription(bookingId, prescriptionFile);
+      prescriptionUploaded.current = true;
+      return true;
+    } catch (uploadError) {
+      console.error(uploadError);
+      return false;
+    }
+  };
 
   const handleBooking = async () => {
     if (submitLock.current) return;
@@ -88,7 +127,7 @@ export default function PaymentPage() {
     }
 
     // Proof of payment is required unless the dev-only simulated gateway is on and nothing was entered.
-    if (upiRef || paymentFile || !ALLOW_SIMULATED_PAYMENT) {
+    if (!payOnline && (upiRef || paymentFile || !ALLOW_SIMULATED_PAYMENT)) {
       let invalid = false;
       if (!upiRef) { setUpiError('Enter the 12-digit UPI reference number from your payment app.'); invalid = true; }
       else if (!/^\d{12}$/.test(upiRef.trim())) { setUpiError('The UPI reference number must be exactly 12 digits.'); invalid = true; }
@@ -116,42 +155,52 @@ export default function PaymentPage() {
           addressId: state.addressId || undefined,
           scheduledDate: state.scheduledDate,
           preferredTime: state.preferredTime || undefined,
-          symptoms: state.symptoms || undefined
+          symptoms: state.symptoms || undefined,
+          ...(payOnline ? { paymentMethod: 'Razorpay' as const } : {}),
         });
         createdBookingId.current = bookingRes.data.data.id;
         createdBookingNo.current = bookingRes.data.data.bookingNo ?? null;
       }
       const bookingId = createdBookingId.current as string;
 
-      // 2. Upload Payment or Initiate Simulated Payment
+      // 2a. Pay online. The prescription goes first, so closing the payment window does not lose it.
+      if (payOnline) {
+        const prescriptionOk = await attachPrescription(bookingId);
+        const result = await payWithRazorpay(bookingId);
+        if (result.status === 'paid') {
+          finish(bookingId, !prescriptionOk, true);
+          return;
+        }
+        if (result.status === 'unconfirmed') {
+          setAwaitingConfirmation(true);
+        } else {
+          setFormError({
+            message: result.status === 'closed'
+              ? 'The payment was not completed. Your booking is saved: try again here, or pay later from My Bookings.'
+              : `Your booking is saved, but the payment did not go through: ${result.message}`,
+            fixHref: '/dashboard/bookings',
+            fixLabel: 'My Bookings',
+          });
+        }
+        submitLock.current = false;
+        setIsSubmitting(false);
+        return;
+      }
+
+      // 2b. Upload the UPI proof (or, in development only, use the simulated gateway)
       if (paymentFile && upiRef) {
         await paymentsApi.uploadPaymentProof(bookingId, finalAmount, upiRef.trim(), paymentFile);
       } else {
         await paymentsApi.initiate(bookingId, finalAmount);
       }
 
-      // 3. Attach the prescription chosen in the earlier step (booking already exists; don't fail it on upload errors)
-      let prescriptionFailed = false;
-      if (prescriptionFile) {
-        try {
-          await bookingsApi.uploadPrescription(bookingId, prescriptionFile);
-        } catch (uploadError) {
-          console.error(uploadError);
-          prescriptionFailed = true;
-        }
-      }
-
-      const params = new URLSearchParams({ ref: String(bookingId) });
-      if (createdBookingNo.current) params.set('no', createdBookingNo.current);
-      if (prescriptionFailed) params.set('rx', 'failed');
-      resetBooking();
-      router.push(`/booking-success?${params.toString()}`);
+      finish(bookingId, !(await attachPrescription(bookingId)), false);
     } catch (error: any) {
       console.error(error);
       const serverMessage = error.response?.data?.message;
       const detail = Array.isArray(serverMessage) ? serverMessage.join(', ') : serverMessage;
-      if (error.response?.status === 409) {
-        setFormError({ message: 'This patient already has a booking at that time. Please pick a different time slot.', fixHref: '/book/schedule', fixLabel: 'Change time' });
+      if (error.response?.status === 409 && !createdBookingId.current) {
+        setFormError({ message: 'This patient already has a booking at that time. Pick a different time slot, or open My Bookings to see the existing one.', fixHref: '/book/schedule', fixLabel: 'Change time' });
       } else if (createdBookingId.current) {
         setFormError({ message: `Your booking was created, but the payment step failed${detail ? `: ${detail}` : ''}. Please try again; a second booking will not be created.` });
       } else {
@@ -164,11 +213,25 @@ export default function PaymentPage() {
 
   return (
     <Box>
-      <StepHeader icon={<PaymentsIcon />} title="Payment & Confirmation" subtitle="Three quick steps: pay by UPI, enter the reference number, and upload a screenshot." />
+      <StepHeader icon={<PaymentsIcon />} title="Payment & Confirmation" subtitle={payOnline ? 'Pay securely online to confirm your booking.' : 'Three quick steps: pay by UPI, enter the reference number, and upload a screenshot.'} />
 
       <Grid container spacing={4} sx={{ mb: 4 }}>
         {/* Left Column: QR Code & Upload */}
         <Grid size={{ xs: 12, md: 7 }}>
+          {!settingsLoaded && <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}><CircularProgress aria-label="Loading payment options" /></Box>}
+          {settingsLoaded && noMethod && <Alert severity="warning">Payments are not available right now. Please contact our support team to complete your booking.</Alert>}
+          {settingsLoaded && methods.razorpay && methods.manualUpi && (
+            <PaymentMethodPicker value={method} onChange={(m) => { setChosenMethod(m); setFormError(null); }} disabled={isSubmitting || awaitingConfirmation} />
+          )}
+          {settingsLoaded && payOnline && (
+            <Box sx={{ p: 3, borderRadius: '20px', border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper' }}>
+              <Typography component="h2" variant="subtitle1" sx={{ fontSize: '1.05rem', fontWeight: 700, mb: 0.5 }}>Pay ₹{state.amount} online</Typography>
+              <Typography variant="body2" color="text.secondary">
+                A secure Razorpay window will open. Your booking is confirmed as soon as the payment goes through, with no screenshot needed.
+              </Typography>
+            </Box>
+          )}
+          {settingsLoaded && !payOnline && !noMethod && (<>
           <Box sx={{ p: 3, borderRadius: '20px', border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', mb: 4, textAlign: 'center' }}>
             <Typography variant="overline" color="primary" sx={{ fontWeight: 700 }}>Step 1</Typography>
             <Typography component="h2" variant="subtitle1" sx={{ fontSize: '1.05rem', fontWeight: 700, mb: 0.5 }}>
@@ -229,6 +292,7 @@ export default function PaymentPage() {
           </Typography>
           <UploadZone onFileChange={(f) => { setPaymentFile(f); setFileError(null); }} />
           {fileError && <Typography id="payment-file-error" role="alert" variant="body2" color="error" sx={{ mt: 1 }}>{fileError}</Typography>}
+          </>)}
         </Grid>
 
         {/* Right Column: Booking Summary */}
@@ -269,11 +333,17 @@ export default function PaymentPage() {
             
             <Box sx={{ display: 'flex', gap: 1, mt: 3, alignItems: 'center' }}>
               <CheckCircleIcon sx={{ color: 'secondary.main', fontSize: 16 }} />
-              <Typography variant="caption" color="text.secondary">Our team verifies your payment before confirming</Typography>
+              <Typography variant="caption" color="text.secondary">{payOnline ? 'Your payment is confirmed automatically' : 'Our team verifies your payment before confirming'}</Typography>
             </Box>
           </Box>
         </Grid>
       </Grid>
+
+      {awaitingConfirmation && (
+        <Alert severity="warning" role="alert" sx={{ mb: 3 }} action={<Button color="inherit" size="small" onClick={() => { resetBooking(); router.push('/dashboard/bookings'); }}>My Bookings</Button>}>
+          {UNCONFIRMED_MESSAGE}
+        </Alert>
+      )}
 
       {formError && (
         <Alert
@@ -288,7 +358,7 @@ export default function PaymentPage() {
         </Alert>
       )}
 
-      <WizardNav onBack={() => router.back()} onNext={handleBooking} loading={isSubmitting} nextLabel={isSubmitting ? 'Processing...' : 'Submit Booking'} />
+      <WizardNav onBack={() => router.back()} onNext={handleBooking} loading={isSubmitting} nextDisabled={!settingsLoaded || noMethod || awaitingConfirmation} nextLabel={isSubmitting ? 'Processing...' : payOnline ? `Pay ₹${state.amount}` : 'Submit Booking'} />
     </Box>
   );
 }

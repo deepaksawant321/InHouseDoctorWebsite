@@ -15,6 +15,7 @@ function BookingSuccessContent() {
   const searchParams = useSearchParams();
   const bookingRef = searchParams.get('no') || searchParams.get('ref');
   const prescriptionFailed = searchParams.get('rx') === 'failed';
+  const paidOnline = searchParams.get('paid') === 'online';
 
   // Opening this page without a booking reference (typed URL, old bookmark) would claim a booking that doesn't exist.
   useEffect(() => {
@@ -41,7 +42,7 @@ function BookingSuccessContent() {
               Booking Created Successfully!
             </Typography>
             <Typography variant="body1" color="text.secondary" sx={{ maxWidth: 600, mx: 'auto', mb: 4 }}>
-              Our team will verify your payment and assign a doctor shortly.
+              {paidOnline ? 'Your payment was received. We will assign a doctor shortly.' : 'Our team will verify your payment and assign a doctor shortly.'}
             </Typography>
 
             <Box sx={{ display: 'inline-block', p: 3, borderRadius: '24px', bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', boxShadow: '0 8px 32px rgba(0,0,0,0.04)' }}>
@@ -59,8 +60,8 @@ function BookingSuccessContent() {
                   Your booking was created, but the prescription upload failed. Please share it from your dashboard or with our team.
                 </Typography>
               )}
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, justifyContent: 'center', bgcolor: alpha('#FFA000', 0.1), color: '#F57C00', py: 1, px: 3, borderRadius: 6 }}>
-                <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>Status: Pending Verification</Typography>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, justifyContent: 'center', bgcolor: alpha(paidOnline ? '#2E7D32' : '#FFA000', 0.1), color: paidOnline ? '#2E7D32' : '#F57C00', py: 1, px: 3, borderRadius: 6 }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>Status: {paidOnline ? 'Payment Received' : 'Pending Verification'}</Typography>
               </Box>
             </Box>
           </Box>
