@@ -59,7 +59,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
               name: 'Doctor Doorstep',
               logo: {
                 '@type': 'ImageObject',
-                url: 'https://www.doctordoorstep.com/logo.png'
+                url: 'https://www.doctordoorstep.com/brand/logo-full.png'
               }
             }
           })

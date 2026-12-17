@@ -48,7 +48,7 @@ export default async function LocationDetail({ params }: { params: Promise<{ slu
             '@context': 'https://schema.org',
             '@type': 'LocalBusiness',
             name: `Doctor Doorstep - ${locationName}`,
-            image: 'https://www.doctordoorstep.com/logo.png',
+            image: 'https://www.doctordoorstep.com/brand/logo-full.png',
             telephone: '+919029190955',
             url: `https://www.doctordoorstep.com/locations/${resolvedParams.slug}`,
             areaServed: {

@@ -7,7 +7,7 @@ import {
 import FacebookIcon from '@mui/icons-material/Facebook';
 import TwitterIcon from '@mui/icons-material/Twitter';
 import InstagramIcon from '@mui/icons-material/Instagram';
-import MedicalServicesIcon from '@mui/icons-material/MedicalServices';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
 import PhoneIcon from '@mui/icons-material/Phone';
@@ -107,11 +107,8 @@ export const Footer = () => {
         {/* Row 1: brand + newsletter */}
         <Grid container spacing={{ xs: 4, md: 6 }} sx={{ alignItems: 'center', pb: { xs: 4, md: 5 }, borderBottom: '1px solid rgba(255,255,255,0.12)' }}>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <Box component={Link} href="/" sx={{ display: 'inline-flex', alignItems: 'center', gap: 1.25, textDecoration: 'none', mb: 1.75 }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 44, height: 44, borderRadius: '50%', background: 'linear-gradient(135deg, #0A5CB8, #14B5A5)' }}>
-                <MedicalServicesIcon sx={{ fontSize: 24, color: 'white' }} />
-              </Box>
-              <Typography variant="h6" component="span" sx={{ fontWeight: 800, color: 'white', lineHeight: 1 }}>Doctor Doorstep</Typography>
+            <Box component={Link} href="/" aria-label="Doctor DoorStep home" sx={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none', mb: 1.75 }}>
+              <BrandLogo tone="dark" height={44} />
             </Box>
             <Typography sx={{ maxWidth: 420, lineHeight: 1.7, fontSize: '0.95rem' }}>
               Getting a doctor at home should be as easy as ordering a cab. Premium healthcare, delivered to your doorstep.

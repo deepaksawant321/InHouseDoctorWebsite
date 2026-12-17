@@ -9,12 +9,12 @@ import MenuIcon from '@mui/icons-material/Menu';
 import CloseIcon from '@mui/icons-material/Close';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import PersonIcon from '@mui/icons-material/Person';
-import MedicalServicesIcon from '@mui/icons-material/MedicalServices';
 import PhoneIcon from '@mui/icons-material/Phone';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { m as motion, useScroll, useTransform } from 'framer-motion';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import { useScrolled } from '@/hooks/useScrolled';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
@@ -80,9 +80,9 @@ export const Header = () => {
   const drawer = (
     <Box sx={{ width: 280, height: '100%', bgcolor: 'background.paper', display: 'flex', flexDirection: 'column', p: 3 }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
-        <Typography variant="h6" sx={{ fontWeight: 800, color: 'primary.main' }}>
-          Doctor Doorstep
-        </Typography>
+        <Box component={Link} href="/" onClick={handleDrawerToggle} aria-label="Doctor DoorStep home" sx={{ display: 'flex', textDecoration: 'none' }}>
+          <BrandLogo height={32} />
+        </Box>
         <IconButton onClick={handleDrawerToggle} size="small" aria-label="Close menu">
           <CloseIcon />
         </IconButton>
@@ -169,18 +169,9 @@ export const Header = () => {
         <Container maxWidth="xl">
           <Toolbar sx={{ py: scrolled ? 0.5 : 1.5, transition: 'all 0.3s ease', minHeight: 'unset !important' }}>
             {/* Logo */}
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}>
-              <Box component={Link} href="/" aria-hidden="true" tabIndex={-1} sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 38, height: 38, borderRadius: '50%', background: 'linear-gradient(135deg, #0A5CB8, #14B5A5)', flexShrink: 0 }}>
-                <MedicalServicesIcon sx={{ fontSize: 20, color: 'white' }} />
-              </Box>
-              <Typography
-                component={Link}
-                href="/"
-                variant="h6"
-                sx={{ textDecoration: 'none', fontWeight: 800, color: 'primary.main', letterSpacing: '-0.02em', whiteSpace: 'nowrap' }}
-              >
-                Doctor Doorstep
-              </Typography>
+            <Box component={Link} href="/" aria-label="Doctor DoorStep home" sx={{ display: 'flex', alignItems: 'center', flexShrink: 0, textDecoration: 'none' }}>
+              {/* Smaller between 1200px and 1536px, where the full desktop nav has the least room */}
+              <BrandLogo priority height={scrolled ? { xs: 30, sm: 36, lg: 30, xl: 36 } : { xs: 32, sm: 40, lg: 34, xl: 42 }} sx={{ transition: 'font-size 0.3s ease' }} />
             </Box>
 
             {/* Desktop Nav */}
@@ -191,7 +182,7 @@ export const Header = () => {
                   component={Link}
                   href={item.href}
                   sx={{
-                    px: 2, py: 1, borderRadius: '999px', textDecoration: 'none', position: 'relative', whiteSpace: 'nowrap',
+                    px: { xs: 1.5, xl: 2 }, py: 1, borderRadius: '999px', textDecoration: 'none', position: 'relative', whiteSpace: 'nowrap',
                     color: pathname === item.href ? 'primary.main' : 'text.primary', fontWeight: pathname === item.href ? 700 : 500, fontSize: '0.9rem',
                     transition: 'all 0.2s',
                     '&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.08), color: 'primary.main' },
@@ -208,11 +199,26 @@ export const Header = () => {
               
               {!token ? (
                 <>
+                  {/* Icon-only call button where space is tight; full number on wide screens */}
+                  <Tooltip title="+91 90291 90955">
+                    <IconButton
+                      component="a"
+                      href="tel:+919029190955"
+                      aria-label="Call +91 90291 90955"
+                      sx={{
+                        display: { xs: 'none', lg: 'inline-flex', xl: 'none' },
+                        border: '1px solid', borderColor: 'divider', color: 'text.primary',
+                        '&:hover': { bgcolor: alpha('#0A5CB8', 0.08), borderColor: 'primary.main', color: 'primary.main' },
+                      }}
+                    >
+                      <PhoneIcon sx={{ fontSize: 18 }} />
+                    </IconButton>
+                  </Tooltip>
                   <Box
                     component="a"
                     href="tel:+919029190955"
                     sx={{
-                      display: { xs: 'none', lg: 'inline-flex' }, alignItems: 'center', gap: 0.75,
+                      display: { xs: 'none', xl: 'inline-flex' }, alignItems: 'center', gap: 0.75,
                       py: 1, px: 2, borderRadius: '999px', textDecoration: 'none',
                       border: '1px solid', borderColor: 'divider',
                       color: 'text.primary', fontWeight: 600, fontSize: '0.875rem',
