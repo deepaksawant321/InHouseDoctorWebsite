@@ -7,7 +7,7 @@ import {
   Button, Alert, CircularProgress, InputAdornment,
   Divider, alpha, useTheme
 } from '@mui/material';
-import MedicalServicesIcon from '@mui/icons-material/MedicalServices';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import PersonIcon from '@mui/icons-material/Person';
 import LockIcon from '@mui/icons-material/Lock';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
@@ -177,17 +177,8 @@ export default function LoginPage() {
         >
           {/* Logo + Brand */}
           <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', mb: 3 }}>
-            <Box
-              component={Link}
-              href="/"
-              sx={{
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                width: 52, height: 52, borderRadius: '50%',
-                background: gradientBg,
-                mb: 2, boxShadow: `0 8px 24px ${alpha('#0A5CB8', 0.35)}`,
-              }}
-            >
-              <MedicalServicesIcon sx={{ fontSize: 28, color: 'white' }} />
+            <Box component={Link} href="/" aria-label="Doctor DoorStep home" sx={{ display: 'flex', mb: 2.5 }}>
+              <BrandLogo variant="stacked" height={110} />
             </Box>
             <Typography
               variant="h5"

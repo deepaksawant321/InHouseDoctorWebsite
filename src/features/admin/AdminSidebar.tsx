@@ -14,6 +14,7 @@ import BarChartIcon from '@mui/icons-material/BarChart';
 import SettingsIcon from '@mui/icons-material/Settings';
 import LogoutIcon from '@mui/icons-material/Logout';
 import MedicalServicesIcon from '@mui/icons-material/MedicalServices';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 
@@ -64,9 +65,7 @@ export const AdminSidebar = ({ mobileOpen, onClose, collapsed = false, onToggleC
   const renderContent = (rail: boolean) => (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', bgcolor: 'background.paper', borderRight: '1px solid', borderColor: 'divider' }}>
       <Box sx={{ px: rail ? 1.5 : 3, py: 3, display: 'flex', alignItems: 'center', justifyContent: rail ? 'center' : 'flex-start', gap: 1.5, minHeight: 88 }}>
-        <Box sx={{ width: 40, height: 40, flexShrink: 0, borderRadius: 2, background: 'linear-gradient(135deg, #0A5CB8, #14B5A5)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white' }}>
-          <MedicalServicesIcon />
-        </Box>
+        <BrandLogo variant="mark" height={rail ? 22 : 26} sx={{ flexShrink: 0 }} />
         {!rail && (
           <Typography variant="h6" sx={{ fontWeight: 800, letterSpacing: '-0.02em', color: 'text.primary', flex: 1 }}>
             Operations

@@ -1,7 +1,7 @@
 'use client';
 
 import { Box, Container, Typography, TextField, alpha, useTheme, CircularProgress, IconButton, InputAdornment } from '@mui/material';
-import MedicalServicesIcon from '@mui/icons-material/MedicalServices';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
 import { useState } from 'react';
@@ -105,12 +105,10 @@ export default function AdminLoginPage() {
       <Container maxWidth="sm">
         <Box sx={{ p: { xs: 4, md: 6 }, borderRadius: '24px', bgcolor: 'background.paper', boxShadow: theme.palette.mode === 'light' ? '0 12px 48px rgba(0,0,0,0.06)' : '0 12px 48px rgba(0,0,0,0.5)', border: '1px solid', borderColor: 'divider', textAlign: 'center' }}>
 
-          <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1.5, mb: 4 }}>
-            <Box sx={{ width: 48, height: 48, borderRadius: 2, background: 'linear-gradient(135deg, #0A5CB8, #14B5A5)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white' }}>
-              <MedicalServicesIcon sx={{ fontSize: 28 }} />
-            </Box>
-            <Typography variant="h4" sx={{ fontWeight: 800, letterSpacing: '-0.02em', color: 'text.primary' }}>
-              Doctor Doorstep <Box component="span" sx={{ color: 'primary.main' }}>Ops</Box>
+          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1, mb: 4 }}>
+            <BrandLogo variant="stacked" height={110} />
+            <Typography variant="overline" sx={{ fontWeight: 800, letterSpacing: '0.2em', color: 'primary.main', lineHeight: 1 }}>
+              Operations
             </Typography>
           </Box>
 

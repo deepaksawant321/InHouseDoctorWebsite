@@ -24,11 +24,13 @@ apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401 && typeof window !== 'undefined') {
-      const isAdminRoute = error.config?.url?.startsWith('/admin');
+      // Same rule as the request interceptor: the current page decides which session expired. Admin pages
+      // also call shared endpoints (/services, /cms, ...), so the request URL is not a reliable signal.
+      const isAdminPage = window.location.pathname.startsWith('/admin');
       
       // Do not redirect if already on the login page, so the component can show the error
       if (window.location.pathname !== '/login' && window.location.pathname !== '/admin/login') {
-        if (isAdminRoute) {
+        if (isAdminPage) {
           localStorage.removeItem('adminToken');
           window.location.href = '/admin/login';
         } else {

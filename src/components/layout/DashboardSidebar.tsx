@@ -9,7 +9,6 @@ import {
   ListItemText,
   useTheme,
   alpha,
-  Typography,
 } from '@mui/material';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -22,7 +21,7 @@ import NotificationsIcon from '@mui/icons-material/Notifications';
 import PersonIcon from '@mui/icons-material/Person';
 import LogoutIcon from '@mui/icons-material/Logout';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
-import MedicalServicesIcon from '@mui/icons-material/MedicalServices';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 
 export const DASHBOARD_DRAWER_WIDTH = 260;
 
@@ -49,13 +48,8 @@ export const DashboardSidebar = ({ onClick }: { onClick?: () => void }) => {
 
   return (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', bgcolor: 'background.paper', borderRight: '1px solid', borderColor: 'divider' }}>
-      <Box component={Link} href="/" onClick={onClick} sx={{ px: 2.5, py: 3, display: 'flex', alignItems: 'center', gap: 1.25, textDecoration: 'none' }}>
-        <Box sx={{ width: 40, height: 40, borderRadius: '50%', background: 'linear-gradient(135deg, #0A5CB8, #14B5A5)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white' }}>
-          <MedicalServicesIcon />
-        </Box>
-        <Typography variant="h6" noWrap sx={{ fontWeight: 800, letterSpacing: '-0.02em', color: 'text.primary', fontSize: '1rem' }}>
-          Doctor Doorstep
-        </Typography>
+      <Box component={Link} href="/" onClick={onClick} aria-label="Doctor DoorStep home" sx={{ px: 2.5, py: 3, display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
+        <BrandLogo height={30} />
       </Box>
 
       <List sx={{ px: 2, flex: 1 }}>

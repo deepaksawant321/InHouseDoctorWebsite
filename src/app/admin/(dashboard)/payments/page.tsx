@@ -83,7 +83,8 @@ export default function PaymentsManagementPage() {
     { id: 'booking' as const, label: 'Booking Ref', minWidth: 120, format: (_: any, row: any) => row.booking?.id ? `#${String(row.booking.id).slice(0, 8)}` : '—' },
     { id: 'patient' as const, label: 'Patient', minWidth: 150, format: (_: any, row: any) => row.booking?.patient?.fullName || '—' },
     { id: 'amount' as const, label: 'Amount', minWidth: 100, format: (value: number) => `₹${value ?? 0}` },
-    { id: 'transactionId' as const, label: 'UPI Ref', minWidth: 150, format: (v: string) => v || '—' },
+    { id: 'transactionId' as const, label: 'Reference', minWidth: 150, format: (v: string) => v || '—' },
+    { id: 'paymentMethod' as const, label: 'Method', minWidth: 110, format: (v: string) => (v === 'Razorpay' ? 'Razorpay' : 'Manual UPI') },
     { id: 'status' as const, label: 'Status', minWidth: 120, align: 'center' as const, format: (value: StatusType) => <StatusBadge iconOnly status={value} /> },
     {
       id: 'actions' as const, label: 'Actions', minWidth: 180, align: 'left' as const,
@@ -92,7 +93,8 @@ export default function PaymentsManagementPage() {
           {row.booking?.id && (
             <ActionIcon title="View booking" icon={<VisibilityIcon fontSize="small" />} color="inherit" href={`/admin/bookings/${row.booking.id}`} />
           )}
-          {row.status !== 'Success' && row.status !== 'Rejected' && (
+          {row.paymentMethod === 'Razorpay' && row.status !== 'Success' && <Typography variant="caption" color="text.secondary">Not paid yet</Typography>}
+          {row.paymentMethod !== 'Razorpay' && row.status !== 'Success' && row.status !== 'Rejected' && (
             <ActionIcon title="Verify payment" icon={<VerifiedIcon fontSize="small" />} onClick={() => openVerify(row.id)} />
           )}
           {row.status === 'Success' && <Typography variant="caption" color="success.main" sx={{ fontWeight: 700 }}>✓ Verified</Typography>}
