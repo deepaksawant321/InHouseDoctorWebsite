@@ -45,7 +45,7 @@ const features = [
   {
     icon: <SupportAgentIcon />,
     title: 'Trusted Support',
-    description: 'Our dedicated support team is available 24x7 to handle any queries or emergencies.',
+    description: 'Our dedicated support team is available 24x7 to help with bookings and questions. In a medical emergency, call 112 or 108.',
     color: '#2B8CE6',
   },
 ];

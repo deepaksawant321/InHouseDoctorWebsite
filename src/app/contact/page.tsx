@@ -40,8 +40,8 @@ export default function ContactPage() {
                 Get in Touch
               </Typography>
               <Typography variant="body1" color="text.secondary" sx={{ mb: 6 }}>
-                Have a question about our services or need immediate medical assistance?
-                Our support team is available 24/7.
+                Have a question about our services or want to book a home visit?
+                Our support team is available 24/7. In a medical emergency, call 112 or 108 immediately.
               </Typography>
 
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>

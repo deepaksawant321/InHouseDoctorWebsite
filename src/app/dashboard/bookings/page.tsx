@@ -13,6 +13,14 @@ import { payWithRazorpay, UNCONFIRMED_MESSAGE } from '@/utils/razorpay';
 const PAYABLE_STATUSES = ['Created', 'Pending', 'Confirmed', 'PaymentPending', 'DoctorAssigned', 'DoctorConfirmed'];
 const UNPAID = ['Pending', 'Rejected', 'Failed'];
 
+/** Chip colour per real API status (same grouping as the admin StatusBadge). */
+function bookingChipColor(status: string): 'success' | 'warning' | 'error' | 'primary' {
+  if (['Completed', 'VisitCompleted'].includes(status)) return 'success';
+  if (['Cancelled', 'Rejected', 'Failed'].includes(status)) return 'error';
+  if (['Created', 'Pending', 'PaymentPending'].includes(status)) return 'warning';
+  return 'primary'; // Confirmed, DoctorAssigned, DoctorConfirmed, PaymentVerified, VisitStarted
+}
+
 interface TabPanelProps {
   children?: React.ReactNode;
   index: number;
@@ -133,7 +141,7 @@ export default function MyBookings() {
         const statuses = [
           ['Created', 'Pending', 'Confirmed', 'DoctorAssigned', 'PaymentPending', 'PaymentVerified', 'DoctorConfirmed', 'VisitStarted'], 
           ['Completed', 'VisitCompleted'], 
-          ['Cancelled']
+          ['Cancelled', 'Rejected', 'Failed']
         ];
         const filtered = bookings.filter((b) => statuses[tabIndex].includes(b.status));
 
@@ -157,7 +165,7 @@ export default function MyBookings() {
                           <Chip
                             label={booking.status.replace(/([a-z])([A-Z])/g, '$1 $2')}
                             size="small"
-                            color={booking.status === 'Upcoming' ? 'primary' : booking.status === 'Completed' ? 'success' : 'error'}
+                            color={bookingChipColor(booking.status)}
                             sx={{ fontWeight: 600 }}
                           />
                         </Box>

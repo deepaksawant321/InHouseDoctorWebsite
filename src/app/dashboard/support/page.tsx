@@ -40,7 +40,7 @@ export default function SupportPage() {
                 </Box>
                 <Box>
                   <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>Phone Support</Typography>
-                  <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>Available 24/7 for urgent queries</Typography>
+                  <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>Available 24/7 for booking queries. In an emergency, call 112 or 108</Typography>
                   <Typography variant="h6" sx={{ fontWeight: 600 }}>{settings.supportPhone}</Typography>
                 </Box>
               </Box>
