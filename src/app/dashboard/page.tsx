@@ -6,17 +6,28 @@ import EventNoteIcon from '@mui/icons-material/EventNote';
 import AddCircleIcon from '@mui/icons-material/AddCircle';
 import FolderSharedIcon from '@mui/icons-material/FolderShared';
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { authApi } from '@/services/api';
+import { firstName } from '@/utils/user';
 
 export default function DashboardHome() {
   const theme = useTheme();
+  const [name, setName] = useState('');
 
+  useEffect(() => {
+    authApi.getProfile()
+      .then((res) => setName(firstName((res.data.data || res.data)?.fullName)))
+      .catch(() => { /* greeting falls back to "Welcome" */ });
+  }, []);
+
+  // Booking is the main task, so it comes first (and above the fold on phones).
   const cards = [
     {
-      title: 'My Patients',
-      desc: 'Manage your family members and their details',
-      icon: <PeopleIcon sx={{ fontSize: 40 }} />,
-      href: '/dashboard/patients',
-      color: theme.palette.primary.main,
+      title: 'Book Service',
+      desc: 'Schedule a new home visit for a patient',
+      icon: <AddCircleIcon sx={{ fontSize: 40 }} />,
+      href: '/book/service',
+      color: '#14B5A5',
     },
     {
       title: 'My Bookings',
@@ -26,11 +37,11 @@ export default function DashboardHome() {
       color: theme.palette.secondary.main,
     },
     {
-      title: 'Book Service',
-      desc: 'Schedule a new home visit for a patient',
-      icon: <AddCircleIcon sx={{ fontSize: 40 }} />,
-      href: '/book/service',
-      color: '#14B5A5',
+      title: 'My Patients',
+      desc: 'Manage your family members and their details',
+      icon: <PeopleIcon sx={{ fontSize: 40 }} />,
+      href: '/dashboard/patients',
+      color: theme.palette.primary.main,
     },
     {
       title: 'Medical Records',
@@ -44,7 +55,7 @@ export default function DashboardHome() {
   return (
     <Box>
       <Typography variant="h4" sx={{ fontWeight: 800, mb: 1 }}>
-        Welcome back, User!
+        {name ? `Welcome, ${name}!` : 'Welcome!'}
       </Typography>
       <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
         Manage your family healthcare easily from your dashboard.

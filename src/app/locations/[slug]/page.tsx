@@ -21,13 +21,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!locationName) notFound();
   return {
     title: `Doctor Home Visit in ${locationName}`,
-    description: `Book verified doctors for home visits in ${locationName}, Mumbai. Get professional healthcare services including general physician and nursing care in ${locationName} 24x7.`,
+    description: `Book verified doctors for home visits in ${locationName}. Get professional healthcare services including general physician and nursing care in ${locationName} 24x7.`,
     alternates: {
       canonical: `https://www.doctordoorstep.com/locations/${resolvedParams.slug}`,
     },
     openGraph: {
       title: `Doctor Home Visit in ${locationName} | Doctor Doorstep`,
-      description: `Book verified doctors for home visits in ${locationName}, Mumbai. Get professional healthcare services including general physician and nursing care in ${locationName} 24x7.`,
+      description: `Book verified doctors for home visits in ${locationName}. Get professional healthcare services including general physician and nursing care in ${locationName} 24x7.`,
       url: `https://www.doctordoorstep.com/locations/${resolvedParams.slug}`,
       type: 'website',
     },
@@ -58,7 +58,7 @@ export default async function LocationDetail({ params }: { params: Promise<{ slu
             address: {
               '@type': 'PostalAddress',
               addressLocality: locationName,
-              addressRegion: 'Mumbai',
+              addressRegion: 'Maharashtra',
               addressCountry: 'IN'
             }
           })

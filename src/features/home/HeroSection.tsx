@@ -17,7 +17,7 @@ import { SEO, SOCIAL_PROOF } from '@/constants/seo';
 import CallIcon from '@mui/icons-material/Call';
 
 const stats = [
-  { icon: <VerifiedIcon />, value: '500+', label: 'Verified Doctors' },
+  { icon: <VerifiedIcon />, value: 'Verified', label: 'Doctors & Nurses' },
   { icon: <AccessTimeIcon />, value: '24x7', label: 'Care Support' },
 ];
 
@@ -125,12 +125,14 @@ export const HeroSection = () => {
               </motion.div>
 
               <motion.div variants={fadeInUp}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 3 }} aria-label={`Rated 5 stars - ${SOCIAL_PROOF.reviewsLabel}`}>
-                  <Box sx={{ display: 'flex', gap: 0.3 }}>
-                    {[1, 2, 3, 4, 5].map((i) => <StarIcon key={i} sx={{ fontSize: 22, color: '#F59E0B' }} />)}
+                {SOCIAL_PROOF.reviewsLabel && (
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 3 }} role="img" aria-label={`Rated 5 stars - ${SOCIAL_PROOF.reviewsLabel}`}>
+                    <Box sx={{ display: 'flex', gap: 0.3 }}>
+                      {[1, 2, 3, 4, 5].map((i) => <StarIcon key={i} sx={{ fontSize: 22, color: '#F59E0B' }} />)}
+                    </Box>
+                    <Typography sx={{ fontWeight: 600, color: 'text.secondary' }}>({SOCIAL_PROOF.reviewsLabel})</Typography>
                   </Box>
-                  <Typography sx={{ fontWeight: 600, color: 'text.secondary' }}>({SOCIAL_PROOF.reviewsLabel})</Typography>
-                </Box>
+                )}
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: { xs: 2.5, sm: 4 } }}>
                   {stats.map((s) => (
                     <Box key={s.label} sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
