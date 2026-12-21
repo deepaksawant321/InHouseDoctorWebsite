@@ -6,7 +6,8 @@ import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import Link from 'next/link';
-import { patientsApi } from '@/services/api';
+import { bookingsApi, patientsApi } from '@/services/api';
+import { formatDate } from '@/utils/date';
 import EmptyState from '@/components/EmptyState';
 import PersonIcon from '@mui/icons-material/Person';
 
@@ -17,15 +18,26 @@ export default function MyPatients() {
 
   const fetchPatients = () => {
     setLoading(true);
-    patientsApi.getAll().then(res => {
+    Promise.all([
+      patientsApi.getAll(),
+      // Bookings give each patient's latest visit; the list still loads if they fail.
+      bookingsApi.getMyBookings().catch(() => null),
+    ]).then(([res, bookingsRes]) => {
       const data = Array.isArray(res.data) ? res.data : (res.data?.data || []);
+      const latest = new Map<string, string>();
+      for (const b of bookingsRes?.data?.data || []) {
+        const pid = b.patient?.id != null ? String(b.patient.id) : null;
+        if (!pid || !b.scheduledDate) continue;
+        const prev = latest.get(pid);
+        if (!prev || String(b.scheduledDate) > prev) latest.set(pid, String(b.scheduledDate));
+      }
       const mapped = data.map((p: any) => ({
         id: p.id,
         name: p.fullName || 'Unknown',
         age: p.age || 'N/A',
         gender: p.gender || 'N/A',
         relationship: p.relationship || 'Self',
-        lastBooking: 'N/A', // Would require joining bookings
+        lastBooking: latest.has(String(p.id)) ? formatDate(latest.get(String(p.id)), { utc: true }) : null,
       }));
       setPatients(mapped);
     }).catch(console.error).finally(() => setLoading(false));
@@ -97,17 +109,23 @@ export default function MyPatients() {
                     {p.age} years • {p.gender}
                   </Typography>
                   <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-                    Last Booking: <strong>{p.lastBooking}</strong>
+                    Last booking: <strong>{p.lastBooking ?? 'None yet'}</strong>
                   </Typography>
                   
                   <Box sx={{ display: 'flex', gap: 1, borderTop: '1px solid', borderColor: 'divider', pt: 2 }}>
-                    <Button variant="outlined" size="small" sx={{ borderRadius: 2, textTransform: 'none', flexGrow: 1 }}>
+                    <Button
+                      variant="outlined"
+                      size="small"
+                      component={Link}
+                      href={`/dashboard/bookings?patient=${encodeURIComponent(p.id)}`}
+                      sx={{ borderRadius: 2, textTransform: 'none', flexGrow: 1 }}
+                    >
                       View History
                     </Button>
-                    <IconButton size="small" color="primary" component={Link} href={`/dashboard/patients/edit/${p.id}`}>
+                    <IconButton size="small" color="primary" component={Link} href={`/dashboard/patients/edit/${p.id}`} aria-label={`Edit ${p.name}`}>
                       <EditIcon fontSize="small" />
                     </IconButton>
-                    <IconButton size="small" color="error" onClick={() => handleDelete(p.id)} disabled={deleting === p.id}>
+                    <IconButton size="small" color="error" onClick={() => handleDelete(p.id)} disabled={deleting === p.id} aria-label={`Delete ${p.name}`}>
                       {deleting === p.id ? <CircularProgress size={20} /> : <DeleteIcon fontSize="small" />}
                     </IconButton>
                   </Box>

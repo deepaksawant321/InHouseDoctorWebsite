@@ -21,6 +21,7 @@ import NotificationsIcon from '@mui/icons-material/Notifications';
 import PersonIcon from '@mui/icons-material/Person';
 import LogoutIcon from '@mui/icons-material/Logout';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
+import SupportAgentIcon from '@mui/icons-material/SupportAgent';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 
 export const DASHBOARD_DRAWER_WIDTH = 260;
@@ -33,6 +34,7 @@ export const dashboardMenuItems = [
   { label: 'Medical Records', href: '/dashboard/records', icon: <FolderSharedIcon /> },
   { label: 'Notifications', href: '/dashboard/notifications', icon: <NotificationsIcon /> },
   { label: 'Profile', href: '/dashboard/profile', icon: <PersonIcon /> },
+  { label: 'Support', href: '/dashboard/support', icon: <SupportAgentIcon /> },
 ];
 
 export const DashboardSidebar = ({ onClick }: { onClick?: () => void }) => {

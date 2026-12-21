@@ -100,8 +100,12 @@ export default function PagesManagementPage() {
 
   return (
     <Box>
+      <Alert severity="warning" sx={{ mb: 3 }}>
+        Pages are not shown on the public website yet: Privacy, Terms and the other pages are built into the site.
+        Changes saved here are stored but visitors will not see them.
+      </Alert>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
-        <Typography variant="h4" sx={{ fontWeight: 800 }}>Pages Management (CMS)</Typography>
+        <Typography variant="h4" component="h1" sx={{ fontWeight: 800 }}>Pages Management (CMS)</Typography>
         <Button variant="contained" startIcon={<AddIcon />} onClick={() => {
           setIsEditing(false);
           setCurrentPage({ id: 0, title: '', slug: '', htmlContent: '', seoTitle: '', seoDescription: '', isPublished: true });

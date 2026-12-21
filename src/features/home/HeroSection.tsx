@@ -54,7 +54,8 @@ export const HeroSection = () => {
       <Container maxWidth="xl" sx={{ position: 'relative', zIndex: 1 }}>
         <Grid container spacing={{ xs: 4, md: 6 }} sx={{ alignItems: 'center' }}>
           <Grid size={{ xs: 12, md: 6 }}>
-            <motion.div variants={staggerContainer} initial="hidden" animate="visible">
+            {/* initial={false}: the hero is in the server HTML fully visible, so the headline and CTA show before JavaScript runs */}
+            <motion.div variants={staggerContainer} initial={false} animate="visible">
               <motion.div variants={fadeInUp}>
                 <Typography sx={{ color: 'primary.main', fontWeight: 700, fontSize: '0.8rem', letterSpacing: '0.14em', textTransform: 'uppercase', mb: 2 }}>
                   Your health. Our commitment.
@@ -149,7 +150,7 @@ export const HeroSection = () => {
           </Grid>
 
           <Grid size={{ xs: 12, md: 6 }}>
-            <motion.div variants={slideInRight} initial="hidden" animate="visible" style={{ position: 'relative' }}>
+            <motion.div variants={slideInRight} initial={false} animate="visible" style={{ position: 'relative' }}>
               <Box sx={{ position: 'relative', maxWidth: 520, mx: 'auto', aspectRatio: '4 / 4.6' }}>
                 <Box aria-hidden sx={{ position: 'absolute', inset: '-6% -10% -4% 8%', borderRadius: '58% 42% 55% 45% / 48% 55% 45% 52%', background: isDark ? 'linear-gradient(145deg, rgba(45,212,191,0.28), rgba(91,168,240,0.22))' : 'linear-gradient(145deg, rgba(20,181,165,0.35), rgba(43,140,230,0.25))' }} />
                 <Typography aria-hidden className={scriptFont.className} sx={{ display: { xs: 'none', lg: 'block' }, position: 'absolute', top: '-2%', right: '-18%', zIndex: 3, color: 'primary.main', fontSize: '1.9rem', lineHeight: 1.05, transform: 'rotate(-7deg)', textAlign: 'center' }}>Healthy People<br />Happier<br />Tomorrows</Typography>
