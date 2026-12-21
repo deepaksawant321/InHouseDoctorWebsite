@@ -41,3 +41,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# internal review notes (security findings) - keep out of the public repo
+docs/IMPROVEMENTS.md
