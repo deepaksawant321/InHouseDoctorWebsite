@@ -20,7 +20,7 @@ import { StepHeader } from '@/features/booking/StepHeader';
 interface NewPatientForm {
   fullName: string;
   relationship: string;
-  age: number;
+  age: number | '';
   gender: string;
   mobileNo: string;
 }
@@ -48,7 +48,7 @@ export default function SelectPatient() {
   const [saveError, setSaveError] = useState<string | null>(null);
 
   const { control, handleSubmit, reset, formState: { errors } } = useForm<NewPatientForm>({
-    defaultValues: { fullName: '', relationship: 'Self', age: 30, gender: 'Male', mobileNo: '' },
+    defaultValues: { fullName: '', relationship: 'Self', age: '', gender: '', mobileNo: '' }, // no made-up age/gender
   });
 
   const toList = (res: { data: PatientRow[] | { data?: PatientRow[] } }): PatientRow[] => (Array.isArray(res.data) ? res.data : (res.data?.data || []));
@@ -175,8 +175,8 @@ export default function SelectPatient() {
                   )} />
                 </Grid>
                 <Grid size={{ xs: 6, sm: 4 }}>
-                  <Controller name="gender" control={control} render={({ field }) => (
-                    <TextField {...field} select fullWidth size="small" label="Gender">
+                  <Controller name="gender" control={control} rules={{ required: 'Please choose a gender' }} render={({ field }) => (
+                    <TextField {...field} select fullWidth size="small" label="Gender" required error={!!errors.gender} helperText={errors.gender?.message}>
                       {GENDERS.map((g) => <MenuItem key={g} value={g}>{g}</MenuItem>)}
                     </TextField>
                   )} />

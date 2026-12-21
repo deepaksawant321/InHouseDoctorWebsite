@@ -10,7 +10,7 @@ import { patientsApi } from '@/services/api';
 interface PatientForm {
   fullName: string;
   relationship: string;
-  age: number;
+  age: number | '';
   gender: string;
   bloodGroup: string;
   mobileNo: string;
@@ -33,9 +33,10 @@ export default function AddPatient() {
     defaultValues: {
       fullName: '',
       relationship: 'Self',
-      age: 30,
-      gender: 'Male',
-      bloodGroup: 'O+',
+      // No medical defaults: a pre-filled age, gender or blood group gets saved unread and a doctor may rely on it.
+      age: '',
+      gender: '',
+      bloodGroup: '',
       mobileNo: '',
       emergencyContact: '',
       medicalNotes: '',
@@ -51,7 +52,7 @@ export default function AddPatient() {
         relationship: data.relationship,
         age: Number(data.age),
         gender: data.gender,
-        bloodGroup: data.bloodGroup,
+        bloodGroup: data.bloodGroup || undefined,
         mobileNo: data.mobileNo,
         emergencyContact: data.emergencyContact,
         medicalNotes: data.medicalNotes,
@@ -105,7 +106,7 @@ export default function AddPatient() {
               </Grid>
               <Grid size={{ xs: 12, md: 4 }}>
                 <Controller name="gender" control={control} rules={{ required: 'Gender is required' }} render={({ field }) => (
-                  <TextField {...field} select fullWidth label="Gender" required>
+                  <TextField {...field} select fullWidth label="Gender" required error={!!errors.gender} helperText={errors.gender?.message}>
                     <MenuItem value="Male">Male</MenuItem>
                     <MenuItem value="Female">Female</MenuItem>
                     <MenuItem value="Other">Other</MenuItem>
@@ -115,6 +116,7 @@ export default function AddPatient() {
               <Grid size={{ xs: 12, md: 4 }}>
                 <Controller name="bloodGroup" control={control} render={({ field }) => (
                   <TextField {...field} select fullWidth label="Blood Group">
+                    <MenuItem value="">Not known</MenuItem>
                     <MenuItem value="A+">A+</MenuItem>
                     <MenuItem value="A-">A-</MenuItem>
                     <MenuItem value="B+">B+</MenuItem>

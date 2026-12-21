@@ -3,7 +3,7 @@
 import { Box, Container, Typography, Grid } from '@mui/material';
 import { SOCIAL_PROOF } from '@/constants/seo';
 
-export const Achievements = () => (
+export const Achievements = () => SOCIAL_PROOF.achievements.length === 0 ? null : (
   <Box component="section" sx={{ py: { xs: 6, md: 8 }, bgcolor: 'background.default' }}>
     <Container maxWidth="lg">
       <Grid container spacing={{ xs: 4, md: 6 }} sx={{ alignItems: 'center' }}>

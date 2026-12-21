@@ -21,7 +21,7 @@ import { contactApi, settingsApi } from '@/services/api';
 const footerLinks = {
   Company: [
     { label: 'About Us', href: '/about' },
-    { label: 'Blog', href: '/blog' },
+    // Blog is hidden until real posts replace the placeholder content in app/blog/[slug].
   ],
   Services: [
     { label: 'General Physician', href: '/services/general-physician' },

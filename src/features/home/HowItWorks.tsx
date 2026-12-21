@@ -3,7 +3,7 @@
 import { Box, Container, Typography, useTheme, alpha } from '@mui/material';
 import { m as motion } from 'framer-motion';
 import { fadeInUp, staggerContainer } from '@/constants/animations';
-import { accent } from '@/theme/accent';
+import { accent, strongAccent } from '@/theme/accent';
 import AssignmentIcon from '@mui/icons-material/Assignment';
 import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
 import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
@@ -115,7 +115,7 @@ export const HowItWorks = ({ showHeader = true }: { showHeader?: boolean }) => {
                       sx={{
                         position: 'absolute', top: -10, right: -10,
                         width: 28, height: 28, borderRadius: '50%',
-                        bgcolor: step.color, color: 'white',
+                        bgcolor: strongAccent(step.color), color: 'white',
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                         fontSize: '0.65rem', fontWeight: 800,
                       }}

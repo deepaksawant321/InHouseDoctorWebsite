@@ -64,12 +64,13 @@ export const SERVICE_SEO: Record<string, PageSeo> = {
 };
 
 // Hero social proof, shown in the homepage banner and the achievements strip.
-// TODO(marketing): replace with real, verifiable figures before launch.
-export const SOCIAL_PROOF = {
-  reviewsLabel: '10k+ Positive Reviews',
-  achievements: [
-    { value: '15k+', label: 'Happy Patients' },
-    { value: '97%', label: 'Customer Satisfied' },
-    { value: '2k+', label: 'Home Visits' },
-  ],
+// Only add figures you can verify (e.g. from bookings and reviews data): health advertising is regulated, and the
+// earlier placeholder numbers contradicted each other (15k+ patients but 2k+ visits). While these are empty, the
+// hero star row and the achievements strip are not rendered.
+export const SOCIAL_PROOF: {
+  reviewsLabel: string | null;
+  achievements: { value: string; label: string }[];
+} = {
+  reviewsLabel: null,
+  achievements: [],
 };

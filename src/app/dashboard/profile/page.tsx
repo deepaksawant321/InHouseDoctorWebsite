@@ -3,6 +3,7 @@
 import { Box, Typography, Card, CardContent, Grid, TextField, Button, Avatar, Divider, CircularProgress, Snackbar, Alert } from '@mui/material';
 import { useState, useEffect } from 'react';
 import { authApi } from '@/services/api';
+import { realName } from '@/utils/user';
 
 export default function Profile() {
   const [profile, setProfile] = useState<any>(null);
@@ -17,7 +18,8 @@ export default function Profile() {
       const data = res.data.data || res.data;
       setProfile(data);
       if (data) {
-        const nameParts = (data.fullName || '').split(' ');
+        // "Guest User" is the backend's placeholder: leave the name fields empty so the user fills them in.
+        const nameParts = realName(data.fullName).split(' ');
         setFormData({
           firstName: nameParts[0] || '',
           lastName: nameParts.slice(1).join(' ') || '',
@@ -70,11 +72,11 @@ export default function Profile() {
       <Card elevation={0} sx={{ mb: 4, borderRadius: '24px', border: '1px solid', borderColor: 'divider' }}>
         <CardContent sx={{ p: 4, display: 'flex', alignItems: 'center', gap: 3 }}>
           <Avatar sx={{ width: 80, height: 80, bgcolor: '#0A5CB8', fontSize: '2rem' }}>
-            {profile?.firstName?.charAt(0) || 'U'}
+            {(realName(profile?.fullName) || profile?.email || '?').charAt(0).toUpperCase()}
           </Avatar>
           <Box>
-            <Typography variant="h5" sx={{ fontWeight: 700 }}>{profile?.fullName || 'User Name'}</Typography>
-            <Typography color="text.secondary">{profile?.phoneNumber} • {profile?.email}</Typography>
+            <Typography variant="h5" sx={{ fontWeight: 700 }}>{realName(profile?.fullName) || 'Add your name below'}</Typography>
+            <Typography color="text.secondary">{[profile?.phoneNumber, profile?.email].filter(Boolean).join(' • ')}</Typography>
           </Box>
         </CardContent>
       </Card>

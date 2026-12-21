@@ -6,7 +6,14 @@ import EmailIcon from '@mui/icons-material/Email';
 import PhoneIcon from '@mui/icons-material/Phone';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import QuestionAnswerIcon from '@mui/icons-material/QuestionAnswer';
+import Link from 'next/link';
 import { settingsApi } from '@/services/api';
+
+// Digits only, with India's 91 prefix for bare 10-digit numbers, as tel: and wa.me links need.
+const digits = (n: string) => {
+  const d = String(n).replace(/\D/g, '');
+  return d.length === 10 ? `91${d}` : d;
+};
 
 export default function SupportPage() {
   const [settings, setSettings] = useState<any>(null);
@@ -22,7 +29,7 @@ export default function SupportPage() {
 
   return (
     <Box sx={{ maxWidth: 800 }}>
-      <Typography variant="h4" sx={{ fontWeight: 800, mb: 4 }}>
+      <Typography variant="h4" component="h2" sx={{ fontWeight: 800, mb: 4 }}>
         Support & Contact
       </Typography>
 
@@ -40,8 +47,8 @@ export default function SupportPage() {
                 </Box>
                 <Box>
                   <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>Phone Support</Typography>
-                  <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>Available 24/7 for urgent queries</Typography>
-                  <Typography variant="h6" sx={{ fontWeight: 600 }}>{settings.supportPhone}</Typography>
+                  <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>Available 24/7 for booking queries. In an emergency, call 112 or 108</Typography>
+                  <Typography variant="h6" component="a" href={`tel:+${digits(settings.supportPhone)}`} sx={{ fontWeight: 600, color: 'primary.main', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>{settings.supportPhone}</Typography>
                 </Box>
               </Box>
             )}
@@ -56,7 +63,7 @@ export default function SupportPage() {
                 <Box>
                   <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>WhatsApp Support</Typography>
                   <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>Chat with our support team</Typography>
-                  <Typography variant="h6" sx={{ fontWeight: 600 }}>{settings.whatsappNumber}</Typography>
+                  <Typography variant="h6" component="a" href={`https://wa.me/${digits(settings.whatsappNumber)}`} target="_blank" rel="noopener noreferrer" sx={{ fontWeight: 600, color: 'primary.main', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>{settings.whatsappNumber}</Typography>
                 </Box>
               </Box>
             )}
@@ -71,7 +78,7 @@ export default function SupportPage() {
                 <Box>
                   <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>Email Support</Typography>
                   <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>For non-urgent queries and documentation</Typography>
-                  <Typography variant="h6" sx={{ fontWeight: 600 }}>{settings.supportEmail}</Typography>
+                  <Typography variant="h6" component="a" href={`mailto:${settings.supportEmail}`} sx={{ fontWeight: 600, color: 'primary.main', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>{settings.supportEmail}</Typography>
                 </Box>
               </Box>
             )}
@@ -88,7 +95,7 @@ export default function SupportPage() {
             <Typography variant="h6" sx={{ fontWeight: 700 }}>Frequently Asked Questions</Typography>
             <Typography variant="body2" color="text.secondary">Find answers to common questions about our services.</Typography>
           </Box>
-          <Button variant="contained" href="/faq" sx={{ borderRadius: 2, textTransform: 'none' }}>
+          <Button variant="contained" component={Link} href="/faq" sx={{ borderRadius: 2, textTransform: 'none' }}>
             View FAQs
           </Button>
         </CardContent>

@@ -40,8 +40,10 @@ export default function UsersManagementPage() {
   const columns = [
     { id: 'id' as const, label: 'User ID', minWidth: 90, format: (v: string) => `#${v}` },
     { id: 'fullName' as const, label: 'Name', minWidth: 180 },
-    { id: 'mobileNo' as const, label: 'Mobile', minWidth: 140 },
-    { id: 'email' as const, label: 'Email', minWidth: 220, format: (v: string) => v || '—' },
+    // The API sends `phoneNumber`. Email sign-ups get a generated placeholder (a 13-digit timestamp), and phone
+    // sign-ups a generated guest_…@inhousedoctor.com email. Show "—" for those rather than a number nobody can call.
+    { id: 'phoneNumber' as const, label: 'Mobile', minWidth: 140, format: (v: string) => (v && /^(\+?91)?[6-9]\d{9}$/.test(v.replace(/[\s-]/g, '')) ? v : '—') },
+    { id: 'email' as const, label: 'Email', minWidth: 220, format: (v: string) => (v && !/^guest_\d+@inhousedoctor\.com$/i.test(v) ? v : '—') },
     { id: 'isVerified' as const, label: 'Verified', minWidth: 90, align: 'center' as const, format: (v: boolean) => <StatusBadge iconOnly status={(v ? 'Verified' : 'Pending Verification') as StatusType} /> },
     { id: 'status' as const, label: 'Status', minWidth: 90, align: 'center' as const, format: (v: StatusType) => <StatusBadge iconOnly status={v} /> },
     { id: 'createdDate' as const, label: 'Registered', minWidth: 130, format: (v: string) => formatDate(v) },

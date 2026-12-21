@@ -5,7 +5,7 @@ import { Box, Container, Typography, Grid, useTheme, alpha } from '@mui/material
 import { m as motion } from 'framer-motion';
 import Link from 'next/link';
 import Image from 'next/image';
-import { accent } from '@/theme/accent';
+import { accent, accentText } from '@/theme/accent';
 import { staggerContainer, fadeInUp } from '@/constants/animations';
 import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
 import MasksIcon from '@mui/icons-material/Masks';
@@ -218,7 +218,7 @@ export const ServicesSection = ({ showHeader = true }: { showHeader?: boolean })
                         <Typography variant="caption" color="text.secondary" sx={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
                           {service.description || 'Professional home healthcare service tailored to your needs.'}
                         </Typography>
-                        <Box sx={{ mt: 1.25, display: 'inline-flex', alignItems: 'center', gap: 0.5, color: uiColor, fontWeight: 700, fontSize: '0.8rem' }}>
+                        <Box sx={{ mt: 1.25, display: 'inline-flex', alignItems: 'center', gap: 0.5, color: accentText(ui.color, isDark), fontWeight: 700, fontSize: '0.8rem' }}>
                           Learn more <ArrowForwardIcon sx={{ fontSize: 14 }} />
                         </Box>
                       </Box>
