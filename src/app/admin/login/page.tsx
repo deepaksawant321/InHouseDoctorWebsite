@@ -112,7 +112,7 @@ export default function AdminLoginPage() {
             </Typography>
           </Box>
 
-          <Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
+          <Typography variant="h5" component="h1" sx={{ fontWeight: 700, mb: 1 }}>
             {mode === 'login' ? 'Welcome Back' : mode === 'forgot' ? 'Forgot Password' : 'Reset Password'}
           </Typography>
           <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
@@ -137,6 +137,7 @@ export default function AdminLoginPage() {
             <TextField
               fullWidth label="Admin Email" variant="outlined" type="email" required
               value={email} onChange={(e) => setEmail(e.target.value)}
+              autoComplete="username"
               disabled={mode === 'reset'}
               error={!!fieldErrors.email} helperText={fieldErrors.email}
             />
@@ -165,6 +166,7 @@ export default function AdminLoginPage() {
             {mode === 'login' && <TextField
               fullWidth label="Password" variant="outlined" type={showPassword ? "text" : "password"} required
               value={password} onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
               error={!!fieldErrors.password} helperText={fieldErrors.password}
               slotProps={{
                 input: {
@@ -186,7 +188,7 @@ export default function AdminLoginPage() {
             {mode === 'login' && (
               <Box sx={{ textAlign: 'right', mt: -1.5 }}>
                 <Box component="button" type="button" onClick={() => switchMode('forgot')}
-                  sx={{ background: 'none', border: 'none', cursor: 'pointer', color: 'primary.main', fontWeight: 600, fontSize: '0.9rem', p: 0 }}>
+                  sx={{ background: 'none', border: 'none', cursor: 'pointer', color: 'primary.main', fontWeight: 600, fontSize: '0.9rem', p: 0, minHeight: 24 }}>
                   Forgot password?
                 </Box>
               </Box>

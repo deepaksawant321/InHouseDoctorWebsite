@@ -1,9 +1,8 @@
 'use client';
 
-import { Box, Typography, Button, Grid, Card, CardContent, Chip, IconButton, CircularProgress } from '@mui/material';
+import { Box, Typography, Button, Grid, Card, CardContent, Chip, IconButton, CircularProgress, Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions, Alert, Tooltip } from '@mui/material';
 import { useState, useEffect } from 'react';
 import AddIcon from '@mui/icons-material/Add';
-import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import Link from 'next/link';
 import { addressesApi } from '@/services/api';
@@ -13,6 +12,9 @@ import LocationOnIcon from '@mui/icons-material/LocationOn';
 export default function AddressBook() {
   const [addresses, setAddresses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [toDelete, setToDelete] = useState<{ id: string; title: string } | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [actionError, setActionError] = useState('');
 
   useEffect(() => {
     fetchAddresses();
@@ -44,12 +46,29 @@ export default function AddressBook() {
     }
   };
 
+  const handleDelete = async () => {
+    if (!toDelete) return;
+    setDeleting(true);
+    setActionError('');
+    try {
+      await addressesApi.delete(toDelete.id);
+      setToDelete(null);
+      fetchAddresses();
+    } catch (err) {
+      console.error('Failed to delete address', err);
+      setToDelete(null);
+      setActionError('We could not delete this address. If it is used by a booking, it has to stay. Please try again or contact support.');
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   if (loading) return <Box sx={{ display: 'flex', justifyContent: 'center', py: 10 }}><CircularProgress /></Box>;
 
   return (
     <Box>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
-        <Typography variant="h4" sx={{ fontWeight: 800 }}>
+        <Typography variant="h4" component="h2" sx={{ fontWeight: 800 }}>
           Address Book
         </Typography>
         <Button
@@ -62,6 +81,10 @@ export default function AddressBook() {
           Add Address
         </Button>
       </Box>
+
+      {actionError && (
+        <Alert severity="error" onClose={() => setActionError('')} sx={{ mb: 3 }}>{actionError}</Alert>
+      )}
 
       <Grid container spacing={3}>
         {addresses.length === 0 ? (
@@ -98,12 +121,17 @@ export default function AddressBook() {
                         Set as Default
                       </Button>
                     )}
-                    <IconButton size="small" color="primary" sx={{ ml: addr.isDefault ? 'auto' : 0 }}>
-                      <EditIcon fontSize="small" />
-                    </IconButton>
-                    <IconButton size="small" color="error">
-                      <DeleteIcon fontSize="small" />
-                    </IconButton>
+                    <Tooltip title="Delete address">
+                      <IconButton
+                        size="small"
+                        color="error"
+                        aria-label={`Delete address ${addr.title}`}
+                        onClick={() => setToDelete({ id: addr.id, title: addr.title })}
+                        sx={{ ml: addr.isDefault ? 'auto' : 0 }}
+                      >
+                        <DeleteIcon fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
                   </Box>
                 </CardContent>
               </Card>
@@ -111,6 +139,21 @@ export default function AddressBook() {
           ))
         )}
       </Grid>
+
+      <Dialog open={!!toDelete} onClose={() => !deleting && setToDelete(null)} aria-labelledby="delete-address-title">
+        <DialogTitle id="delete-address-title">Delete this address?</DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            &ldquo;{toDelete?.title}&rdquo; will be removed from your address book. This cannot be undone.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setToDelete(null)} disabled={deleting}>Keep address</Button>
+          <Button color="error" variant="contained" onClick={handleDelete} disabled={deleting}>
+            {deleting ? 'Deleting…' : 'Delete'}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 }

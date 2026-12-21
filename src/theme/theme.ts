@@ -23,7 +23,8 @@ const getDesignTokens = (mode: 'light' | 'dark'): ThemeOptions => ({
     secondary: {
       main: '#14B5A5', // Teal
       light: '#5FD9CB',
-      dark: mode === 'dark' ? '#5FD9CB' : '#0E9486',
+      // #0F766E is 5.47:1 on white, so it is safe for small text such as the hero ETA line (#0E9486 was 3.75:1)
+      dark: mode === 'dark' ? '#5FD9CB' : '#0F766E',
     },
     accent: {
       main: '#2B8CE6',

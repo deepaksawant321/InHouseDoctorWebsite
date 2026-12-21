@@ -1,6 +1,7 @@
 'use client';
 
 import { Alert, Box, Typography, Tabs, Tab, Card, CardContent, Chip, Button, Stack, CircularProgress, Dialog, DialogTitle, DialogContent, DialogActions, Divider } from '@mui/material';
+import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { bookingsApi, servicesApi, settingsApi } from '@/services/api';
 import { useRouter } from 'next/navigation';
@@ -16,7 +17,7 @@ const UNPAID = ['Pending', 'Rejected', 'Failed'];
 /** Chip colour per real API status (same grouping as the admin StatusBadge). */
 function bookingChipColor(status: string): 'success' | 'warning' | 'error' | 'primary' {
   if (['Completed', 'VisitCompleted'].includes(status)) return 'success';
-  if (['Cancelled', 'Rejected', 'Failed'].includes(status)) return 'error';
+  if (['Cancelled', 'Rejected', 'Failed', 'NoShow'].includes(status)) return 'error';
   if (['Created', 'Pending', 'PaymentPending'].includes(status)) return 'warning';
   return 'primary'; // Confirmed, DoctorAssigned, DoctorConfirmed, PaymentVerified, VisitStarted
 }
@@ -42,6 +43,8 @@ export default function MyBookings() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  // Set from ?patient=<id> (the "View History" button on My Patients).
+  const [patientFilter, setPatientFilter] = useState<string | null>(null);
   const [selected, setSelected] = useState<any | null>(null);
   const [files, setFiles] = useState<any[] | null>(null);
 
@@ -75,6 +78,7 @@ export default function MyBookings() {
   useEffect(() => {
     setLoadError(false);
     setLoading(true);
+    setPatientFilter(new URLSearchParams(window.location.search).get('patient'));
     Promise.all([
       bookingsApi.getMyBookings(),
       servicesApi.findAllActive().catch(() => null),
@@ -89,6 +93,7 @@ export default function MyBookings() {
         id: b.bookingNo || `#${String(b.id).slice(0, 6)}`,
         service: serviceNames.get(String(b.serviceId)) || 'Home healthcare visit',
         patient: b.patient?.fullName || 'Self',
+        patientId: b.patient?.id != null ? String(b.patient.id) : null,
         // PreferredDate is a date-only column, so format it in UTC to avoid shifting the day
         date: formatDate(b.scheduledDate, { utc: true }) + (b.preferredTime ? `, ${b.preferredTime}` : ''),
         status: b.status,
@@ -127,6 +132,16 @@ export default function MyBookings() {
         My Bookings
       </Typography>
 
+      {patientFilter && (
+        <Alert
+          severity="info"
+          sx={{ mb: 3 }}
+          action={<Button color="inherit" size="small" component={Link} href="/dashboard/bookings" onClick={() => setPatientFilter(null)}>Show all</Button>}
+        >
+          Showing bookings for {bookings.find((b) => b.patientId === patientFilter)?.patient ?? 'this patient'} only.
+        </Alert>
+      )}
+
       {payMessage && <Alert severity={payMessage.severity} onClose={() => setPayMessage(null)} sx={{ mb: 3 }}>{payMessage.text}</Alert>}
 
       <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
@@ -141,9 +156,9 @@ export default function MyBookings() {
         const statuses = [
           ['Created', 'Pending', 'Confirmed', 'DoctorAssigned', 'PaymentPending', 'PaymentVerified', 'DoctorConfirmed', 'VisitStarted'], 
           ['Completed', 'VisitCompleted'], 
-          ['Cancelled', 'Rejected', 'Failed']
+          ['Cancelled', 'Rejected', 'Failed', 'NoShow']
         ];
-        const filtered = bookings.filter((b) => statuses[tabIndex].includes(b.status));
+        const filtered = bookings.filter((b) => statuses[tabIndex].includes(b.status) && (!patientFilter || b.patientId === patientFilter));
 
         return (
           <CustomTabPanel value={tab} index={tabIndex} key={tabIndex}>

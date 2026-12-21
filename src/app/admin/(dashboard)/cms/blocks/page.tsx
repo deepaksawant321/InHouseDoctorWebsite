@@ -103,8 +103,11 @@ export default function BlocksManagementPage() {
 
   return (
     <Box>
+      <Alert severity="warning" sx={{ mb: 3 }}>
+        Blocks are not shown on the public website yet. Changes saved here are stored but visitors will not see them.
+      </Alert>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
-        <Typography variant="h4" sx={{ fontWeight: 800 }}>Blocks Management (CMS)</Typography>
+        <Typography variant="h4" component="h1" sx={{ fontWeight: 800 }}>Blocks Management (CMS)</Typography>
         <Button variant="contained" startIcon={<AddIcon />} onClick={() => {
           setIsEditing(false);
           setCurrentBlock({ id: 0, title: '', blockType: 'Section', content: '', imageUrl: '', callToActionText: '', callToActionLink: '', sortOrder: 0, isActive: true });

@@ -104,7 +104,7 @@ export default function LoginPage() {
   const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    if (otp.length > 3) {
+    if (/^\d{6}$/.test(otp)) {
       setLoading(true);
       try {
         const response = await fetch(API_BASE + '/auth/login-with-otp', {
@@ -140,7 +140,7 @@ export default function LoginPage() {
         setLoading(false);
       }
     } else {
-      setError('Please enter a valid OTP.');
+      setError('Enter the 6-digit code we sent you.');
     }
   };
 
@@ -182,6 +182,7 @@ export default function LoginPage() {
             </Box>
             <Typography
               variant="h5"
+              component="h1"
               sx={{
                 fontWeight: 800,
                 color: "primary.main",
@@ -199,7 +200,8 @@ export default function LoginPage() {
             </Typography>
           </Box>
 
-          {error && (
+          {/* On the OTP step the error is shown under the OTP field instead, next to what needs fixing. */}
+          {error && !otpSent && (
             <Alert severity="error" sx={{ mb: 2, borderRadius: 2 }}>
               {error}
             </Alert>
@@ -314,9 +316,12 @@ export default function LoginPage() {
                   label="Enter OTP"
                   placeholder="• • • • • •"
                   value={otp}
-                  onChange={(e) => setOtp(e.target.value)}
+                  // Digits only, so pasted codes like "123 456" still work and letters never get in.
+                  onChange={(e) => { setOtp(e.target.value.replace(/\D/g, '').slice(0, 6)); if (error) setError(''); }}
                   autoFocus
                   autoComplete="one-time-code"
+                  error={!!error}
+                  helperText={error || ' '}
                   slotProps={{
                     input: {
                       startAdornment: (
@@ -327,6 +332,8 @@ export default function LoginPage() {
                     },
                     htmlInput: {
                       maxLength: 6,
+                      inputMode: 'numeric',
+                      pattern: '[0-9]*',
                       style: { textAlign: 'center', letterSpacing: '8px', fontWeight: 700, fontSize: '1.2rem' },
                     },
                   }}
